@@ -36,7 +36,7 @@ export default function App() {
     return (
       <>
         <ItemList items={items} onSelect={setSelectedId} />
-        <AddItemForm onAdded={loadItems} />
+        <AddItemForm onAdded={(created) => setItems((prev) => [...prev, created])} />
       </>
     )
   }
