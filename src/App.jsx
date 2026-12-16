@@ -10,7 +10,6 @@ export default function App() {
   const [error, setError] = useState('')
   const [selectedId, setSelectedId] = useState(null)
 
-  // Does not set loading, so the list stays on screen during a refresh.
   const loadItems = useCallback(async () => {
     try {
       setItems(await getItems())
@@ -30,7 +29,7 @@ export default function App() {
 
   function renderContent() {
     if (loading) return <p role="status">Loading…</p>
-    if (error) return <p role="alert">{error}</p>
+    if (error) return <p role="alert">Error: {error}</p>
     if (selected) {
       return <ItemDetail item={selected} onBack={() => setSelectedId(null)} />
     }
