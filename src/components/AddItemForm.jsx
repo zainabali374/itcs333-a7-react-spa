@@ -15,9 +15,9 @@ export default function AddItemForm({ onAdded }) {
     setError('')
     setSaving(true)
     try {
-      await createItem({ name: name.trim() })
-      setName('')
-      await onAdded()
+     const created = await createItem({ name: name.trim() })
+     setName('')
+     onAdded(created)
     } catch (err) {
       setError(err.message)
     } finally {
