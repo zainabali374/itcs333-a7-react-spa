@@ -1,13 +1,51 @@
-// ITCS333 A7 starter — root component.
-// Build your app here (or split into components in src/components/).
-// The API base is /api/items (mocked in tests and in dev via src/mocks).
+import { useCallback, useEffect, useState } from 'react'
+import { getItems } from './api'
+import ItemList from './components/ItemList'
+import ItemDetail from './components/ItemDetail'
+import AddItemForm from './components/AddItemForm'
 
 export default function App() {
+  const [items, setItems] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [selectedId, setSelectedId] = useState(null)
+
+  // Does not set loading, so the list stays on screen during a refresh.
+  const loadItems = useCallback(async () => {
+    try {
+      setItems(await getItems())
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadItems()
+  }, [loadItems])
+
+  const selected = items.find((item) => item.id === selectedId)
+
+  function renderContent() {
+    if (loading) return <p role="status">Loading…</p>
+    if (error) return <p role="alert">{error}</p>
+    if (selected) {
+      return <ItemDetail item={selected} onBack={() => setSelectedId(null)} />
+    }
+    return (
+      <>
+        <ItemList items={items} onSelect={setSelectedId} />
+        <AddItemForm onAdded={loadItems} />
+      </>
+    )
+  }
+
   return (
     <div>
       <h1>Items</h1>
-      {/* TODO: list view, detail view, add-form, loading & error states */}
-      <p>TODO: implement the Items app (see README).</p>
+      {renderContent()}
     </div>
-  );
+  )
 }
